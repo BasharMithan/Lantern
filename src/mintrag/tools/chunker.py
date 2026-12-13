@@ -1,6 +1,6 @@
 
 
-from mintrag.application.ports import DocumentChunker
+from mintrag.ports import DocumentChunker
 from mintrag.config import IngestionConfig
 from mintrag.models import Document, Chunk
 from mintrag.tools import generateChunkID
