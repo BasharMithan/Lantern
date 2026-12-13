@@ -6,6 +6,14 @@ from mintrag.models import Document, Chunk
 
 
 
+class MintRAGInterface(Protocol):
+
+    def addDcoument(self, source: Path) -> bool:
+        ...
+
+    def ask(self, query: str) -> str:
+        ...
+
 
 class Ingestion(Protocol):
     """A two steps class that takes the file path,

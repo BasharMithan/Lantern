@@ -5,7 +5,7 @@ from pypdf import PdfReader
 import json
 
 
-from mintrag.application.ports import DocumentReceiver
+from mintrag.ports import DocumentReceiver
 from mintrag.config import IngestionConfig
 from mintrag.models import Document
 

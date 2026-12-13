@@ -7,7 +7,6 @@ authors = [
     { name = "BasharMithan", email = "basharmithan@gmail.com" }
 ]
 requires-python = ">=3.14"
-<<<<<<< HEAD
 dependencies = [
     "fastapi>=0.162.2",
     "google-genai>=3.0.0",
@@ -17,17 +16,14 @@ dependencies = [
     "pydantic>=2.14.3",
     "pydantic-settings>=2.16.2",
     "pypdf>=7.0.0",
+    "questionary>=2.1.1",
     "sentence-transformers>=6.2.0",
     "uvicorn[standard]>=0.54.0",
 ]
-=======
-dependencies = []
->>>>>>> foundations
 
 [project.scripts]
 mintrag = "mintrag:main"
 
-<<<<<<< HEAD
 [tool.pytest.ini_options]
 testpaths = ["src/mintrag/tests"]
 python_files = ["test*.py"]
@@ -47,8 +43,3 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.4",
 ]
-=======
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
->>>>>>> foundations
