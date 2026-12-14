@@ -118,28 +118,3 @@ class Chroma(VectorStore):
     def size(self) -> int:
         return self.chunks.count()
 
-
-
-
-if __name__ == "__main__":
-
-    store = Chroma(path=Path("./chroma_db"))
-
-    text = "Chroma is a vector database. RAG adds retrieved context to prompts."
-    doc = Document(
-        documentID="doc1",
-        text=text,
-        source="notes.txt",
-        chunks=[
-            Chunk(id="doc1-0", documentID="doc1", text=text[:29],
-                  source="notes.txt", index=0, startIndex=0, endIndex=29),
-            Chunk(id="doc1-1", documentID="doc1", text=text[30:],
-                  source="notes.txt", index=1, startIndex=30, endIndex=len(text)),
-        ],
-    )
-
-    store.add(doc)
-    print("documents:", store.count(), "| chunks:", store.size())
-
-    for c in store.search("What does RAG add?"):
-        print(c)
