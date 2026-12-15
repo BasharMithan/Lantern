@@ -37,7 +37,7 @@ The menu currently offers:
   reports this and returns to the menu.
 - **Quit** — exit the CLI.
 
-Ingestion currently creates chunks in memory. Embedding, retrieval, answer
+Ingestion currently creates cleaned chunks in memory. Embedding, retrieval, answer
 generation, and persistent storage are not connected to the CLI.
 
 ## Command pattern
@@ -62,12 +62,14 @@ constructor, as the ingest command does with `IngestionEngine`.
 ## Ingestion
 
 The ingestion configuration currently lists `.md` and `.pdf` as supported
-formats. PDF files are read with `pypdf`; Markdown files are read as UTF-8.
+formats. PDF files are read with PyMuPDF; Markdown files are read as UTF-8.
 Validation that rejects other file extensions is not finished yet.
 
 Default chunk settings are 1,000 characters per chunk with 150 characters of
-overlap. The chunker stores each chunk's source and character offsets on the
-document.
+overlap. PDF text is grouped by paragraphs, cleaned before chunking, and
+split only at paragraph boundaries unless a single paragraph exceeds the
+configured limit. The chunker stores each chunk's source and character offsets
+on the document.
 
 You can use the ingestion engine directly:
 

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 class ChunkingConfig(BaseModel):
-    "Validated configuration for character-based chunking."
+    "Validated configuration for paragraph-aware chunking."
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 

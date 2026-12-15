@@ -1,5 +1,6 @@
 .pytest_cache/
 .ruff_cache/
+.mypy_chache/
 .venv/
 dist/
 docs/
@@ -9,3 +10,7 @@ docs/
 .vscode/
 
 *chroma_db/
+
+src/mintrag/database/*
+!src/mintrag/database/database.py
+!src/mintrag/database/__init__.py
