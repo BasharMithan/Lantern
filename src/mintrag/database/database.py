@@ -1,9 +1,11 @@
+from pathlib import Path
+from typing import cast
+
 import chromadb
 import numpy as np
 from chromadb import Documents, EmbeddingFunction, Embeddings
-from pathlib import Path
 
-from mintrag.models import Document, Chunk
+from mintrag.models import Chunk, Document
 from mintrag.ports import VectorStore
 
 
@@ -13,10 +15,10 @@ class DisabledEmbedding(EmbeddingFunction):
     def __call__(self, input: Documents) -> Embeddings:
         return [np.array([0.0], dtype=np.float32) for value in input]
 
-
+defaultDatabasePath: Path = Path(__file__).parent
 
 class Chroma(VectorStore):
-    def __init__(self, path: Path, name: str = "docs", topK: int = 5) -> None:
+    def __init__(self, path: Path = defaultDatabasePath, name: str = "docs", topK: int = 5) -> None:
         self.path, self.name, self.topK = path, name, topK
         self.load()
 
@@ -73,8 +75,21 @@ class Chroma(VectorStore):
             query_texts=[query], n_results=k,
             where={"documentID": documentID} if documentID else None)
 
-        return [Chunk(id=id, text=text, **other)
-                for id, text, other in zip(result["ids"][0], result["documents"][0], result["metadatas"][0])]
+        ids = cast(list[list[str]], result["ids"])
+        documents = cast(list[list[str]], result["documents"])
+        metadatas = cast(list[list[dict[str, str | int]]], result["metadatas"])
+
+        chunks: list[Chunk] = []
+        for id, text, metadata in zip(ids[0], documents[0], metadatas[0]):
+            chunks.append(Chunk(
+                id=id,
+                text=text,
+                documentID=cast(str, metadata["documentID"]),
+                source=cast(str, metadata["source"]),
+                index=cast(int, metadata["index"]),
+                startIndex=cast(int, metadata["startIndex"]),
+                endIndex=cast(int, metadata["endIndex"])))
+        return chunks
 
     
 
@@ -105,6 +120,12 @@ class Chroma(VectorStore):
         return True
 
 
+    def clear(self) -> None:
+        self.client.delete_collection("chunks")
+        self.client.delete_collection("documents")
+        self.load()
+
+
     def list(self) -> list[Document]:
         rowDocuments = self.docs.get()
 
@@ -117,4 +138,5 @@ class Chroma(VectorStore):
 
     def size(self) -> int:
         return self.chunks.count()
+
 

@@ -1,13 +1,12 @@
-
-from pathlib import Path
-from hashlib import sha256
-from pypdf import PdfReader
 import json
+from hashlib import sha256
+from pathlib import Path
 
+import pymupdf
 
-from mintrag.ports import DocumentReceiver
 from mintrag.config import IngestionConfig
 from mintrag.models import Document
+from mintrag.ports import DocumentReceiver
 
 
 class Receiver(DocumentReceiver):
@@ -17,16 +16,12 @@ class Receiver(DocumentReceiver):
 
 
     def load(self, source: Path) -> Document:
-        
-        try:
-            path = Path(source).expanduser().resolve(strict=True)
-        except FileNotFoundError as error:
-            raise error # TODO: Implement a custom exception
+        path = Path(source).expanduser().resolve(strict=True)
 
         print("File exists.")
 
 
-        if source.suffix.lower() not in self.config.supportedFormats:
+        if path.suffix.lower() not in self.config.supportedFormats:
             # TODO: Implement a custom excpetion
             ...
 
@@ -34,9 +29,7 @@ class Receiver(DocumentReceiver):
 
 
         if path.suffix.lower() == ".pdf":
-            text = "\n".join(
-                page.extract_text() or "" for page in PdfReader(str(path)).pages
-            )
+            text = self.readPDFFile(path)
 
         else:
             with path.open("r", encoding="utf-8", newline="") as file:
@@ -46,4 +39,18 @@ class Receiver(DocumentReceiver):
         documentID = json.dumps([str(path), text],ensure_ascii=False,).encode("utf-8")
 
         return Document(documentID=sha256(documentID).hexdigest(), source=str(path), text=text)
+
+
+
+    def readPDFFile(self, source: Path) -> str:
+        paragraphs: list[str] = []
+
+        with pymupdf.open(source) as document:
+            for page in document:
+                for block in page.get_text("blocks"):
+                    text = block[4].strip()
+                    if text:
+                        paragraphs.append(text)
+
+        return "\n\n".join(paragraphs)
 
