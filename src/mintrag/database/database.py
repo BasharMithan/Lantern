@@ -7,13 +7,14 @@ from chromadb import Documents, EmbeddingFunction, Embeddings
 
 from mintrag.models import Chunk, Document
 from mintrag.ports import VectorStore
+from mintrag.tools import buildChunkFromChroma, buildDocumentFromChroma
 
 
 class DisabledEmbedding(EmbeddingFunction):
     """Docs collection is only a key-value store, so skip real embeddings."""
     def __init__(self): pass
     def __call__(self, input: Documents) -> Embeddings:
-        return [np.array([0.0], dtype=np.float32) for value in input]
+        return [np.array([0.0], dtype=np.float32) for _ in input]
 
 defaultDatabasePath: Path = Path(__file__).parent
 
@@ -79,18 +80,29 @@ class Chroma(VectorStore):
         documents = cast(list[list[str]], result["documents"])
         metadatas = cast(list[list[dict[str, str | int]]], result["metadatas"])
 
-        chunks: list[Chunk] = []
-        for id, text, metadata in zip(ids[0], documents[0], metadatas[0]):
-            chunks.append(Chunk(
-                id=id,
-                text=text,
-                documentID=cast(str, metadata["documentID"]),
-                source=cast(str, metadata["source"]),
-                index=cast(int, metadata["index"]),
-                startIndex=cast(int, metadata["startIndex"]),
-                endIndex=cast(int, metadata["endIndex"])))
-        return chunks
+        return [
+            buildChunkFromChroma(chunkID, text, metadata)
+            for chunkID, text, metadata in zip(ids[0], documents[0], metadatas[0])
+        ]
 
+
+    def keywordSearch(self, keyword: str) -> list[Chunk]:
+        if self.topK <= 0:
+            return []
+
+        results = self.chunks.get(
+            where_document={"$contains": keyword},
+            limit=self.topK,
+            include=["documents", "metadatas"])
+
+        ids = cast(list[str], results["ids"])
+        documents = cast(list[str], results["documents"])
+        metadatas = cast(list[dict[str, str | int]], results["metadatas"])
+
+        return [
+            buildChunkFromChroma(chunkID, text, metadata)
+            for chunkID, text, metadata in zip(ids, documents, metadatas)
+        ]
     
 
     def has(self, document: Document) -> bool:
@@ -102,13 +114,19 @@ class Chroma(VectorStore):
         r = self.docs.get(ids=[documentID])
         if not r["ids"]:
             return None
+        documents = cast(list[str], r["documents"])
+        metadatas = cast(list[dict[str, str | int]], r["metadatas"])
+        if not documents or not metadatas:
+            return None
         c = self.chunks.get(where={"documentID": documentID})
+        ids = cast(list[str], c["ids"])
+        chunk_documents = cast(list[str], c["documents"])
+        chunk_metadatas = cast(list[dict[str, str | int]], c["metadatas"])
         chunks = sorted(
-            (Chunk(id=i, text=t, **m)
-             for i, t, m in zip(c["ids"], c["documents"], c["metadatas"])),
+            (buildChunkFromChroma(chunkID, text, metadata)
+             for chunkID, text, metadata in zip(ids, chunk_documents, chunk_metadatas)),
             key=lambda x: x.index)
-        return Document(documentID=documentID, text=r["documents"][0],
-                        source=r["metadatas"][0]["source"], chunks=chunks)
+        return buildDocumentFromChroma(documentID, documents[0], metadatas[0], chunks)
 
     
 
@@ -128,9 +146,12 @@ class Chroma(VectorStore):
 
     def list(self) -> list[Document]:
         rowDocuments = self.docs.get()
+        ids = cast(list[str], rowDocuments["ids"])
+        documents = cast(list[str], rowDocuments["documents"])
+        metadatas = cast(list[dict[str, str | int]], rowDocuments["metadatas"])
 
-        return [Document(documentID=documentID, text=text, source=meta["source"])
-                for documentID, text, meta in zip(rowDocuments["ids"], rowDocuments["documents"], rowDocuments["metadatas"])]
+        return [buildDocumentFromChroma(documentID, text, meta)
+                for documentID, text, meta in zip(ids, documents, metadatas)]
 
 
     def count(self) -> int:
