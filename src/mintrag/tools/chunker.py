@@ -5,7 +5,7 @@ from collections import Counter
 from mintrag.config import IngestionConfig
 from mintrag.models import Chunk, Document
 from mintrag.ports import DocumentChunker
-from mintrag.tools import generateChunkID
+from mintrag.tools.tools import generateChunkID
 
 PARAGRAPH_SEPARATOR = "\n\n"
 INVISIBLE = re.compile(r"[\u200b\ufeff\x00-\x08\x0b\x0c\x0e-\x1f]")
