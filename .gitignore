@@ -11,6 +11,6 @@ docs/
 
 *chroma_db/
 
-src/mintrag/database/*
-!src/mintrag/database/database.py
-!src/mintrag/database/__init__.py
+src/Lantern/database/*
+!src/Lantern/database/database.py
+!src/Lantern/database/__init__.py

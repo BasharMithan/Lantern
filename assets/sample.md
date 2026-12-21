@@ -1,12 +1,12 @@
-# MintRAG: A Sample Knowledge Base
+# Lantern: A Sample Knowledge Base
 
-MintRAG turns a collection of readable source documents into material that can be searched and retrieved in useful pieces. This sample introduces the project’s basic ingestion ideas: load a document, divide it into overlapping chunks, and retain enough context for each chunk to make sense on its own. It is intentionally written as a small knowledge-base article rather than as a list of test strings.
+Lantern turns a collection of readable source documents into material that can be searched and retrieved in useful pieces. This sample introduces the project’s basic ingestion ideas: load a document, divide it into overlapping chunks, and retain enough context for each chunk to make sense on its own. It is intentionally written as a small knowledge-base article rather than as a list of test strings.
 
 ## Why retrieval uses chunks
 
 A long document may contain several topics, examples, and definitions. Sending the entire document to a search or language model for every question is often inefficient, and a single large result can obscure the passage that actually answers the question. Chunking creates smaller units that can be indexed and selected independently, while preserving their relationship to the original source.
 
-Useful chunks are not merely short. They should carry a coherent thought: a definition with its explanation, a procedure with its important conditions, or an example with the lesson it demonstrates. Headings and paragraph breaks help readers navigate the source and give retrieval systems meaningful structure to work with. MintRAG’s character-based splitter uses a predictable size limit, so content authors should also write clear transitions and avoid relying on distant context.
+Useful chunks are not merely short. They should carry a coherent thought: a definition with its explanation, a procedure with its important conditions, or an example with the lesson it demonstrates. Headings and paragraph breaks help readers navigate the source and give retrieval systems meaningful structure to work with. Lantern’s character-based splitter uses a predictable size limit, so content authors should also write clear transitions and avoid relying on distant context.
 
 ## From source file to document
 
@@ -44,4 +44,4 @@ A good workflow evaluates results with realistic questions rather than relying o
 
 ## Summary
 
-MintRAG’s sample demonstrates how a structured Markdown article can provide several clear retrieval passages. Descriptive sections establish topics, focused paragraphs explain them, and modest overlap helps preserve continuity across character-based boundaries. These principles offer a useful starting point for building and evaluating document-ingestion workflows.
+Lantern’s sample demonstrates how a structured Markdown article can provide several clear retrieval passages. Descriptive sections establish topics, focused paragraphs explain them, and modest overlap helps preserve continuity across character-based boundaries. These principles offer a useful starting point for building and evaluating document-ingestion workflows.

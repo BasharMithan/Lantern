@@ -1,6 +1,6 @@
-# MintRAG
+# Lantern
 
-MintRAG is an early Python prototype for loading local documents and splitting
+Lantern is an early Python prototype for loading local documents and splitting
 their text into overlapping chunks. Its interactive CLI uses a command
 registry to present available actions and dispatch the selected command.
 
@@ -20,13 +20,13 @@ uv sync --group dev
 ## Run the CLI
 
 ```powershell
-uv run mintrag
+uv run Lantern
 ```
 
 You can also start the CLI module directly:
 
 ```powershell
-uv run python -m mintrag.cli.app
+uv run python -m Lantern.cli.app
 ```
 
 The menu currently offers:
@@ -43,7 +43,7 @@ generation, and persistent storage are not connected to the CLI.
 ## Command pattern
 
 Each CLI command implements the `Command` protocol in
-`src/mintrag/commands/registry.py`: it provides a `name`, a menu `title`, and an
+`src/Lantern/commands/registry.py`: it provides a `name`, a menu `title`, and an
 `execute()` method. `CommandRegistry` stores commands by name and rejects
 duplicate registrations. The CLI builds its menu from the registry and runs
 the selected command. A command returns `False` to exit; other commands return
@@ -51,9 +51,9 @@ the selected command. A command returns `False` to exit; other commands return
 
 To add a command:
 
-1. Implement the command protocol in a module under `src/mintrag/commands/`.
+1. Implement the command protocol in a module under `src/Lantern/commands/`.
 2. Register an instance in `initalizeCommands()` in
-   `src/mintrag/commands/__init__.py`.
+   `src/Lantern/commands/__init__.py`.
 3. The CLI will include it in the menu automatically.
 
 Commands that need application services should receive them through their
@@ -76,8 +76,8 @@ You can use the ingestion engine directly:
 ```python
 from pathlib import Path
 
-from mintrag.config import IngestionConfig
-from mintrag.ingestion import IngestionEngine
+from Lantern.config import IngestionConfig
+from Lantern.ingestion import IngestionEngine
 
 engine = IngestionEngine(config=IngestionConfig())
 document = engine.load(Path("assets") / "sample.md")
@@ -91,7 +91,7 @@ Relative file paths are resolved from the current working directory.
 ## Project structure
 
 ```text
-src/mintrag/
+src/Lantern/
 ├── cli/          Interactive CLI
 ├── commands/     Command protocol, registry, and command implementations
 ├── config/       Ingestion and embedding configuration
@@ -104,4 +104,4 @@ src/mintrag/
 
 ## License
 
-MintRAG is licensed under the [Apache License 2.0](LICENSE).
+Lantern is licensed under the [Apache License 2.0](LICENSE).
