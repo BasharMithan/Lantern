@@ -1,1 +1,0 @@
-from mintrag.ingestion.ingestion import IngestionEngine as IngestionEngine
